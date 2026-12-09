@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>今天也没飞升·日常修炼</title>
+<style>
+:root{
+  --p1:#a78bfa; --p2:#8b5cf6; --p3:#7c3aed;
+  --bg:#f7f4ff; --card:#fff; --text:#3b3355; --muted:#9d94b8;
+  --line:#ede9fe;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#f3edff 0%,#faf8ff 45%,#f1ebff 100%);
+  min-height:100vh;color:var(--text);font-size:14px;line-height:1.5;
+  -webkit-text-size-adjust:100%;
+}
+/* ---------- 顶部横幅 ---------- */
+#banner{
+  position:sticky;top:0;z-index:50;
+  background:linear-gradient(120deg,#b39ddb,#8b5cf6 55%,#7c3aed);
+  color:#fff;padding:9px 12px;
+  box-shadow:0 3px 14px rgba(124,58,237,.28);
+}
+.banner-inner{max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.b-name{font-size:15px;font-weight:700;letter-spacing:.5px}
+.b-stats{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.b-stats span{background:rgba(255,255,255,.22);padding:2px 9px;border-radius:11px;white-space:nowrap}
+/* ---------- 容器 ---------- */
+#app{max-width:720px;margin:0 auto;padding:12px 12px 40px}
+.card{
+  background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;
+  box-shadow:0 2px 12px rgba(139,92,246,.10);border:1px solid var(--line);
+}
+.card-title{font-size:14px;font-weight:700;color:#5b21b6;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.hint{font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.5}
+/* ---------- 表单 ---------- */
+.field{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.field>span{font-size:13px;color:#6b6385;width:60px;flex-shrink:0}
+.field input{
+  flex:1;min-width:0;padding:8px 10px;border:1px solid #ddd6fe;border-radius:9px;
+  font-size:14px;background:#faf8ff;color:var(--text);outline:none;
+}
+.field input:focus{border-color:var(--p1);background:#fff}
+/* ---------- 按钮 ---------- */
+.btn{
+  display:block;width:100%;padding:10px;border:none;border-radius:10px;
+  background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;
+  font-size:14px;font-weight:600;cursor:pointer;margin-top:8px;
+  transition:transform .12s,opacity .12s;font-family:inherit;
+}
+.btn:active{transform:scale(.98);opacity:.9}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:#f3f0ff;color:#6d28d9;border:1px solid #ddd6fe}
+/* ---------- 网格 ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sbtn{
+  padding:9px 6px;border-radius:11px;border:1px solid #ddd6fe;background:#faf8ff;
+  color:#5b21b6;font-size:13px;cursor:pointer;text-align:center;font-family:inherit;
+  transition:.12s;
+}
+.sbtn:active{transform:scale(.97)}
+.sbtn b{display:block;font-size:13px;font-weight:600}
+.sbtn small{display:block;font-size:11px;color:#a79bc4;font-weight:400;margin-top:2px}
+.sbtn.mid{background:#f4eeff;border-color:#d6c9fb}
+.sbtn.high{background:#ede4ff;border-color:#c4b5fd;color:#6d28d9}
+.sbtn.sel{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border-color:transparent}
+.sbtn.sel small{color:rgba(255,255,255,.8)}
+/* ---------- 记录表格 ---------- */
+.table-wrap {
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  margin: 0 -4px; padding: 0 4px;
+}
+.rec-table {
+  width: 100%; border-collapse: collapse; font-size: 11px;
+  white-space: nowrap;
+}
+.rec-table th, .rec-table td {
+  padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--line);
+}
+.rec-table th {
+  color: #9d94b8; font-weight: normal; background: #faf8ff; font-size: 10.5px;
+}
+.rec-table .td-result {
+  text-align: left; white-space: normal; min-width: 100px;
+  max-width: 160px; word-break: break-all; line-height: 1.4;
+}
+.rec-table .td-time { color: #a79bc4; font-size: 10px; line-height: 1.3; }
+.rec-table tbody tr:last-child td { border-bottom: none; }
+/* ---------- 弹窗 ---------- */
+.mask{
+  position:fixed;inset:0;background:rgba(45,25,80,.45);display:flex;
+  align-items:center;justify-content:center;padding:20px;z-index:500;
+  animation:fade .15s ease;
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  background:#fff;border-radius:16px;padding:16px;max-width:340px;width:100%;
+  box-shadow:0 12px 40px rgba(76,29,149,.3);animation:pop .18s ease;
+}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-text{font-size:13.5px;color:#3b3355;line-height:1.65;margin-bottom:12px;max-height:60vh;overflow-y:auto;}
+.modal-btns{display:flex;gap:8px}
+.modal-btns .btn{margin-top:0;flex:1;font-size:13.5px}
+/* 结算弹窗特殊样式 */
+.result-modal { text-align: center; padding: 24px 20px 20px; }
+.result-badge-wrap { text-align: left; margin-bottom: 10px; }
+.result-badge {
+  display: inline-block; background: #8b5cf6; color: #fff; font-size: 12px;
+  padding: 4px 14px; border-radius: 16px; font-weight: 600; letter-spacing: 1px;
+}
+.result-title { font-size: 22px; font-weight: 800; color: #5b21b6; margin: 10px 0 20px; }
+.result-text { font-size: 14px; color: #3b3355; line-height: 1.6; margin-bottom: 24px; text-align: center; }
+.result-stats { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.stat-tag { font-size: 13px; padding: 5px 12px; border-radius: 18px; font-weight: 600; }
+.tag-green { background: #dcfce7; color: #059669; }
+.tag-red { background: #fee2e2; color: #dc2626; }
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);
+  background:rgba(76,29,149,.93);color:#fff;padding:8px 16px;border-radius:20px;
+  font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:999;max-width:80vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ---------- 杂项 ---------- */
+.rowline{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed #f2eefc}
+.rowline:last-child{border-bottom:none}
+.rowline b{color:#6d28d9;font-weight:600}
+</style>
+</head>
+<body>
+
+<div id="banner">
+  <div class="banner-inner">
+    <div class="b-name" id="bName">尚未建立道号</div>
+    <div class="b-stats" id="bStats"></div>
+  </div>
+</div>
+
+<div id="app"></div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   基础工具
+   ===================================================================== */
+const KEY = 'jintian_yemei_feisheng_v2';
+const pad = n => String(n).padStart(2,'0');
+const $ = id => document.getElementById(id);
+
+function nowStr(){
+  const d = new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+
+         pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+}
+function dayStr(){
+  const d = new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function randInt(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function chance(p){ return Math.random() < p; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=>t.classList.remove('show'), 1900);
+}
+
+/* =====================================================================
+   境界
+   ===================================================================== */
+function getRealm(v){
+  v = Number(v)||0;
+  if(v < 25)  return '炼气初期';
+  if(v < 50)  return '炼气中期';
+  if(v < 75)  return '炼气后期';
+  if(v < 100) return '炼气巅峰';
+  if(v < 170) return '筑基初期';
+  if(v < 240) return '筑基中期';
+  if(v < 310) return '筑基后期';
+  if(v < 400) return '筑基巅峰';
+  if(v < 500) return '金丹初期';
+  if(v < 600) return '金丹中期';
+  if(v < 700) return '金丹后期';
+  if(v < 800) return '金丹巅峰';
+  if(v < 1000) return '元婴初期';
+  if(v < 1300) return '元婴中期';
+  if(v < 1600) return '元婴后期';
+  return '元婴巅峰';
+}
+
+/* =====================================================================
+   数据表
+   ===================================================================== */
+const DOMAINS = [
+  {id:'human', name:'人界', entry:'人界',   sub:'人族地界', race:'人族'},
+  {id:'yao',   name:'妖界', entry:'妖雾渡口', sub:'妖界入口', race:'妖族'},
+  {id:'gui',   name:'鬼界', entry:'奈何渡口', sub:'鬼界入口', race:'鬼族'},
+  {id:'mo',    name:'魔界', entry:'黑沼泽',  sub:'魔界入口', race:'魔族'}
+];
+const BEAST_NAME = {human:'灵兽', yao:'妖兽', gui:'鬼物', mo:'魔兽'};
+
+const REGION_DATA = {
+  human:[
+    {name:'剑骨冢', danger:'normal'},
+    {name:'镜湖之眼', danger:'normal'},
+    {name:'青罗谷', danger:'normal'},
+    {name:'苍梧森林', danger:'mid'},
+    {name:'风岓山秘境', danger:'normal'},
+    {name:'迦南岛', danger:'normal'},
+    {name:'沙海', danger:'mid'},
+    {name:'神魔战场', danger:'mid'}
+  ],
+  yao:[
+    {name:'月宫', danger:'normal'},
+    {name:'鸣沙窟', danger:'normal'},
+    {name:'极北冰原', danger:'mid'}
+  ],
+  gui:[
+    {name:'鬼枯林', danger:'normal'},
+    {name:'忘川河', danger:'normal'},
+    {name:'枉死城', danger:'mid'}
+  ],
+  mo:[
+    {name:'赤狱峡', danger:'normal'},
+    {name:'万幡林', danger:'normal'},
+    {name:'魔雾关', danger:'mid'}
+  ]
+};
+
+const FLAVORS = {
+  '剑骨冢':['白骨如林，剑意犹存，你静立片刻，心神微动','冢间残剑低鸣，你从中悟得一丝剑理'],
+  '镜湖之眼':['湖面如镜，倒映天光，你盘坐湖畔调息','微风拂过湖面，涟漪层层，你心境澄明'],
+  '青罗谷':['谷中灵草遍地，药香扑鼻，你采撷了几株','溪水潺潺，灵气氤氲，你在此静修片刻'],
+  '苍梧森林':['古木参天，枝叶间漏下点点灵光','林间雾气缭绕，你循着灵气缓步前行'],
+  '风岓山秘境':['山风呼啸，灵气随风流转，你迎风而立','崖边云海翻涌，你俯瞰群峰，心有所得'],
+  '迦南岛':['海风咸湿，椰影婆娑，你在岛上漫步','潮起潮落，灵气随浪而来，你静静吐纳'],
+  '沙海':['黄沙漫天，你踏沙而行，偶见绿意','沙丘起伏，落日熔金，你盘膝打坐'],
+  '神魔战场':['残破的兵戈散落一地，煞气与神光交织','你踏过焦土，感受着神魔残留的古老气息'],
+  '无坳山秘境':['山中寂静无声，唯有灵气如潮','断壁残垣之间，太古气息扑面而来'],
+  '月宫':['月华如练，清冷的光辉洒满宫殿','桂树飘香，你于月下静立良久'],
+  '鸣沙窟':['风过沙窟，呜呜作响，如泣如诉','窟中沙粒流动，暗藏灵力'],
+  '极北冰原':['风雪漫天，寒气刺骨，你裹紧衣衫前行','冰原苍茫，脚下冰晶折射出七彩光芒'],
+  '古妖战场':['残骸遍地，妖气冲天','远古战场的回响在耳边轰鸣'],
+  '碑林':['石碑林立，字迹斑驳，你逐一细看','碑上符文微亮，你驻足参详'],
+  '鬼枯林':['枯木如鬼爪，阴风阵阵','林中磷火点点，飘忽不定'],
+  '忘川河':['河水浑浊，奔流不息，隐约有低语','你立于河畔，望着对岸摇曳的彼岸花'],
+  '枉死城':['城中残破，怨气弥漫','空荡的街巷里，隐约传来叹息'],
+  '赤狱峡':['峡谷赤红，地火翻涌','热浪扑面，魔气灼人'],
+  '万幡林':['幡旗猎猎，魔气纵横','林间阵法隐现，你小心穿行'],
+  '魔雾关':['魔雾缭绕，关隘巍峨','关前风声呜咽，似有万魔低吼'],
+  '万花秘境':['万花盛放，美得令人窒息','花香袭人，其中暗藏杀机']
+};
+
+/* =====================================================================
+   状态
+   ===================================================================== */
+function defaultState(){
+  return {
+    name:'', race:'', cult:0, stones:0,
+    day:'', mode:'', trialsLeft:5, trialsMax:5,
+    bag:{聚气丹:0,双倍卡:0,回灵散:0,护道符:0},
+    bagDone:false,
+    domainCount:{}, domain:'', list:[],
+    records:[], pets:[]
+  };
+}
+let S = defaultState();
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const o = JSON.parse(raw);
+      S = Object.assign(defaultState(), o);
+      S.bag = Object.assign({聚气丹:0,双倍卡:0,回灵散:0,护道符:0}, o.bag||{});
+      if(!Array.isArray(S.records)) S.records = [];
+      
+      // 兼容旧版纯文本记录
+      S.records = S.records.map(r=>{
+        if(!r.result && r.text){
+          return {
+            time: r.time,
+            name: S.name || '无名',
+            domain: '-',
+            realm: '旧记录',
+            result: r.text,
+            cult: '-',
+            stone: '-',
+            times: '-'
+          };
+        }
+        return r;
+      });
+      
+      if(!Array.isArray(S.list)) S.list = [];
+      if(!S.domainCount || typeof S.domainCount!=='object') S.domainCount = {};
+    }
+  }catch(e){ S = defaultState(); }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+}
+function addRecord(log){
+  S.records.unshift(log);
+  if(S.records.length > 300) S.records.length = 300;
+  save();
+}
+function checkDay(){
+  const d = dayStr();
+  if(S.day !== d){
+    S.day = d;
+    S.mode = '';
+    S.trialsLeft = 5;
+    S.trialsMax = 5;
+    S.bagDone = false;
+    S.domainCount = {};
+    S.domain = '';
+    S.list = [];
+    save();
+  }
+}
+
+/* =====================================================================
+   弹窗 / 询问
+   ===================================================================== */
+function modal(html, buttons){
+  return new Promise(resolve=>{
+    const mask = document.createElement('div');
+    mask.className = 'mask';
+    mask.innerHTML = '<div class="modal">'+html+'<div class="modal-btns"></div></div>';
+    const wrap = mask.querySelector('.modal-btns');
+    buttons.forEach(b=>{
+      const el = document.createElement('button');
+      el.className = 'btn ' + (b.cls || '');
+      el.textContent = b.text;
+      el.onclick = ()=>{
+        if(mask.parentNode) document.body.removeChild(mask);
+        resolve(b.value);
+      };
+      wrap.appendChild(el);
+    });
+    document.body.appendChild(mask);
+  });
+}
+function ask(q){
+  return modal('<div class="modal-text">'+q+'</div>', [
+    {text:'不用', value:false, cls:'btn-ghost'},
+    {text:'使用', value:true}
+  ]);
+}
+
+// 历练结算大弹窗
+function showResultModal(log){
+  return new Promise(resolve => {
+    const mask = document.createElement('div');
+    mask.className = 'mask';
+    
+    let statsHtml = '';
+    if(log.cult !== 0 && log.cult !== '-') {
+      const cls = log.cult > 0 ? 'tag-green' : 'tag-red';
+      statsHtml += `<span class="stat-tag ${cls}">修为 ${log.cult > 0 ? '+' : ''}${log.cult}</span>`;
+    }
+    if(log.stone !== 0 && log.stone !== '-') {
+      const cls = log.stone > 0 ? 'tag-green' : 'tag-red';
+      statsHtml += `<span class="stat-tag ${cls}">灵石 ${log.stone > 0 ? '+' : ''}${log.stone}</span>`;
+    }
+    
+    mask.innerHTML = `
+      <div class="modal result-modal">
+        <div class="result-badge-wrap"><span class="result-badge">历练结算</span></div>
+        <div class="result-title">${log.title || '历练完成'}</div>
+        <div class="result-text">${log.result}</div>
+        <div class="result-stats">${statsHtml}</div>
+        <button class="btn" style="margin-top:24px">确定</button>
+      </div>
+    `;
+    
+    mask.querySelector('button').onclick = () => {
+      if(mask.parentNode) document.body.removeChild(mask);
+      resolve();
+    };
+    
+    document.body.appendChild(mask);
+  });
+}
+
+/* =====================================================================
+   事件结果构造
+   ===================================================================== */
+function R(title, text, cult, stone){
+  return {title: title, text: text, cult: cult||0, stone: stone||0};
+}
+
+/* =====================================================================
+   通用事件
+   ===================================================================== */
+function rollBeastCult(danger){
+  const r = Math.random();
+  if(danger === 'normal') return randInt(1,100);
+  if(danger === 'mid'){
+    if(r < 0.20) return randInt(1,100);
+    if(r < 0.80) return randInt(101,300);
+    if(r < 0.90) return randInt(301,400);
+    return randInt(401,500);
+  }
+  // high
+  if(r < 0.10) return randInt(101,300);
+  if(r < 0.30) return randInt(301,400);
+  if(r < 0.50) return randInt(401,500);
+  if(r < 0.80) return randInt(501,600);
+  return randInt(601,900);
+}
+function petValue(c){
+  const idx = Math.floor(c/100);
+  if(idx === 0) return 3;
+  if(idx === 1) return 5;
+  if(idx === 2) return 8;
+  return 8 + 3*(idx-2);
+}
+
+async function genericEvent(realm, domain){
+  const danger = realm.danger;
+  const bn = BEAST_NAME[domain];
+
+  const pool = [];
+  pool.push({w: danger==='mid'?20:(danger==='high'?40:10), kind:'beast'});
+  pool.push({w: 28, kind:'stone'});
+  if(danger !== 'normal') pool.push({w: 14, kind:'trap'});
+  pool.push({w: 18, kind:'chance'});
+  if(danger !== 'normal') pool.push({w: 9, kind:'orangehit'});
+  pool.push({w: 14, kind:'orangedrop'});
+  if(danger !== 'normal') pool.push({w: 9, kind:'orangepill'});
+  pool.push({w: 16, kind:'flavor'});
+
+  let total = pool.reduce((a,b)=>a+b.w,0);
+  let r = Math.random()*total, kind = pool[0].kind;
+  for(const p of pool){
+    if(r < p.w){ kind = p.kind; break; }
+    r -= p.w;
+  }
+
+  if(kind === 'beast'){
+    const bc = rollBeastCult(danger);
+    if(S.cult > bc){
+      const sv = petValue(bc);
+      S.pets.push({name:bn, cult:bc});
+      return R('收服'+bn, '遭遇'+bn+'（修为'+bc+'），成功收服，修为+5，灵石+'+sv, 5, sv);
+    } else if(chance(0.20)){
+      const sv = petValue(bc);
+      S.pets.push({name:bn, cult:bc});
+      return R('收服'+bn, '遭遇'+bn+'（修为'+bc+'），以弱胜强收服，修为+5，灵石+'+sv, 5, sv);
+    } else {
+      return R('遭遇'+bn, '遭遇'+bn+'（修为'+bc+'），不敌遁走，修为-3', -3, 0);
+    }
+  }
+  if(kind === 'stone'){
+    const n = danger==='normal' ? randInt(3,5) : (danger==='mid' ? randInt(5,8) : randInt(8,13));
+    return R('拾取灵石', '拾得灵石'+n+'颗', 0, n);
+  }
+  if(kind === 'trap'){
+    return R('触发陷阱', '触发秘境陷阱，修为-3', -3, 0);
+  }
+  if(kind === 'chance'){
+    const c = danger==='normal' ? 3 : (danger==='mid' ? 9 : 15);
+    return R('偶遇机缘', '偶遇机缘，修为+'+c, c, 0);
+  }
+  if(kind === 'orangehit'){
+    return R('神秘生物冲撞', '遇到了一只头顶橘子的黄色神秘生物，他喊着噜噜噜朝你冲了过来，把你创飞了，修为值-4', -4, 0);
+  }
+  if(kind === 'orangedrop'){
+    const n = danger==='normal' ? 3 : (danger==='mid' ? 6 : 9);
+    return R('神秘生物遗落', '遇到了一只头顶橘子的黄色神秘生物，他顺拐的跑开后掉了一个储物袋，灵石+'+n, 0, n);
+  }
+  if(kind === 'orangepill'){
+    const pill = pick(['聚气丹','回灵散']);
+    S.bag[pill] = (S.bag[pill]||0) + 1;
+    return R('神秘生物赠药', '遇到了一只头顶橘子的黄色神秘生物，他说他迷路了，给了你一颗'+pill+'问你能不能给他带路，'+pill+'+1', 0, 0);
+  }
+  // flavor
+  const fl = FLAVORS[realm.name] || ['你在秘境中静修片刻'];
+  const c = randInt(1,3);
+  return R('秘境静修', pick(fl)+'，修为+'+c, c, 0);
+}
+
+/* =====================================================================
+   专属事件
+   ===================================================================== */
+const SPECIALS = {
+
+  /* ---------------- 人界 ---------------- */
+  '剑骨冢': ()=>[
+    {p:0.30, fn: async ()=>{
+      const r = Math.random();
+      let grade, cult, stone;
+      if(r < 0.50){ grade='下品'; cult=3; stone=3; }
+      else if(r < 0.95){ grade='中品'; cult=5; stone=5; }
+      else { grade='上品'; cult=8; stone=7; }
+      const take = await modal(
+        '<div class="modal-text">获得一把<b>'+grade+'灵剑</b>，如何处置？</div>',
+        [{text:'兑换灵石', value:false, cls:'btn-ghost'},{text:'收下灵剑', value:true}]
+      );
+      if(take) return R('获得灵剑', '获得'+grade+'灵剑并收下，修为+'+cult, cult, 0);
+      return R('获得灵剑', grade+'灵剑兑换灵石+'+stone, 0, stone);
+    }},
+    {p:0.10, fn: async ()=>{
+      let c = randInt(3,5);
+      let t = '万剑齐鸣，顿悟剑意，修为+'+c;
+      if(S.race !== '人族'){ c += 4; t += '，另得剑法残卷（修为+4，灵石+5）'; return R('万剑齐鸣', t, c, 5); }
+      return R('万剑齐鸣', t, c, 0);
+    }},
+    {p:0.20, fn: async ()=>{
+      const c = randInt(2,4);
+      return R('拾得剑穗', '拾得剑修遗落的剑穗，修为+'+c, c, 0);
+    }},
+    {p:0.20, fn: async ()=>{
+      let c = 0, t = '乱石堆中挖出前人储物袋，灵石+4';
+      if(S.race !== '人族'){ c = 2; t += '，异族额外修为+2'; }
+      return R('前人储物袋', t, c, 4);
+    }}
+  ],
+
+  '镜湖之眼': ()=>[
+    {p:0.20, fn: async ()=>{ const c=randInt(2,4); return R('湖面顿悟', '凝视如镜湖面，短暂顿悟，修为+'+c, c, 0); }},
+    {p:0.05, fn: async ()=>{
+      const take = await modal(
+        '<div class="modal-text">湖心岛发现一株<b>上品灵植</b>，如何处置？</div>',
+        [{text:'兑换灵石', value:false, cls:'btn-ghost'},{text:'收下灵植', value:true}]
+      );
+      if(take) return R('发现灵植', '收下上品灵植，修为+10', 10, 0);
+      return R('发现灵植', '上品灵植兑换灵石+8', 0, 8);
+    }},
+    {p:0.20, fn: async ()=>{ const c=randInt(2,4); return R('小水灵', '小水灵吐出灵珠，修为+'+c, c, 0); }}
+  ],
+
+  '青罗谷': ()=>[
+    {p:0.30, fn: async ()=>{
+      const r = Math.random();
+      let grade, cult, stone;
+      if(r < 0.50){ grade='下品'; cult=3; stone=3; }
+      else if(r < 0.95){ grade='中品'; cult=5; stone=5; }
+      else { grade='上品'; cult=8; stone=7; }
+      const take = await modal(
+        '<div class="modal-text">采到一株<b>'+grade+'灵草</b>，如何处置？</div>',
+        [{text:'兑换灵石', value:false, cls:'btn-ghost'},{text:'收下灵草', value:true}]
+      );
+      if(take) return R('获得灵草', '收下'+grade+'灵草，修为+'+cult, cult, 0);
+      return R('获得灵草', grade+'灵草兑换灵石+'+stone, 0, stone);
+    }},
+    {p:0.20, fn: async ()=>{ const c=randInt(3,5); return R('灵泉洗髓', '寻到隐蔽灵泉，洗髓伐骨，修为+'+c, c, 0); }}
+  ],
+
+  '苍梧森林': ()=>[
+    {p:0.20, fn: async ()=>{
+      if(S.race === '人族') return R('瘴气弥漫', '森林深处瘴气弥漫，中毒伤脉，修为-3', -3, 0);
+      if(S.race === '鬼族' || S.race === '魔族') return R('免疫瘴气', '免疫瘴气，并在林中捡到灵石5', 0, 5);
+      const c = randInt(4,7);
+      return R('古树灵汁', '找到古树滴落的灵汁，修为+'+c, c, 0);
+    }},
+    {p:0.20, fn: async ()=>{
+      const c = randInt(3,6);
+      return R('古藤缠绕', '被古藤缠绕迷失方向，挣脱后疲态尽显，修为-'+c, -c, 0);
+    }}
+  ],
+
+  '迦南岛': ()=>[
+    {p:0.20, fn: async ()=>{
+      const n = randInt(3,5);
+      if(S.race === '妖族') return R('海妖鳞片', '捡到海妖鳞片（灵石+'+n+'），妖族额外修为+5', 5, n);
+      return R('海妖鳞片', '捡到海妖褪下的鳞片，灵石+'+n, 0, n);
+    }},
+    {p:0.20, fn: async ()=>{ const c=randInt(2,5); return R('灵气潮汐', '恰逢灵气潮汐，修为+'+c, c, 0); }}
+  ],
+
+  '沙海': ()=>[
+    {p:0.20, fn: async ()=>{ const n=randInt(5,10); return R('古城遗迹', '沙暴过后露出古城遗迹，摸出古物，灵石+'+n, 0, n); }},
+    {p:0.20, fn: async ()=>{
+      if(S.race === '鬼族') return R('陷入流沙', '陷入流沙，但你并无实体，未受伤害，修为+3', 3, 0);
+      return R('陷入流沙', '不慎陷入流沙，耗费灵力挣脱，修为-3', -3, 0);
+    }},
+    {p:0.20, fn: async ()=>{ const c=randInt(4,7); return R('隐藏绿洲', '找到隐藏绿洲，恢复元气，修为+'+c, c, 0); }}
+  ],
+
+  '神魔战场': ()=>[
+    {p:0.20, fn: async ()=> R('煞气入体', '被神魔煞气入体，气血翻涌，修为-4', -4, 0)},
+    {p:0.20, fn: async ()=>{ const c=randInt(5,8); return R('英灵神光', '遇一缕理智尚存的英灵，赐予你一道护体神光，修为+'+c, c, 0); }}
+  ],
+
+  '无坳山秘境': ()=>[
+    {p:0.10, fn: async ()=>{ const c=randInt(10,20); return R('恐怖玉简', '寻得恐怖威压的玉简，强行参悟，修为+'+c, c, 0); }},
+    {p:0.15, fn: async ()=> R('太古杀阵', '误触太古杀阵，遭受重伤，修为-10', -10, 0)},
+    {p:0.15, fn: async ()=> R('残魂夺舍', '遭遇上古魔头残魂夺舍，拼死抵抗，修为-10', -10, 0)},
+    {p:0.15, fn: async ()=>{
+      if(S.race === '魔族') return R('吸收魔气', '吸收上古魔头残余魔气，修为+15', 15, 0);
+      return null;
+    }},
+    {p:0.15, fn: async ()=>{ const n=randInt(10,20); return R('空间裂缝', '踏入空间裂缝，遍地灵石，灵石+'+n, 0, n); }}
+  ],
+
+  /* ---------------- 妖界 ---------------- */
+  '月宫': ()=>[
+    {p:0.20, fn: async ()=>{ const c=randInt(2,5); return R('太阴月华', '沐浴太阴月华，洗涤浊气，修为+'+c, c, 0); }},
+    {p:0.20, fn: async ()=>{ const n=randInt(2,5); return R('玉兔赠药', '玉兔赠予一把灵草，灵石+'+n, 0, n); }}
+  ],
+
+  '极北冰原': ()=>[
+    {p:0.20, fn: async ()=>{ const c=randInt(3,5); return R('遭遇风暴', '遭遇风暴，被冰碴划伤，修为-'+c, -c, 0); }},
+    {p:0.20, fn: async ()=>{
+      if(S.race === '妖族') return R('冰妖传承', '破开冰洞，获得冰妖传承，修为+6', 6, 0);
+      return R('冰妖宝藏', '破开冰洞，找到一些宝物，灵石+7', 0, 7);
+    }}
+  ],
+
+  '鸣沙窟': ()=>[
+    {p:0.20, fn: async ()=>{ const n=randInt(3,5); return R('击退沙妖', '击退一群低阶沙妖，缴获收藏，灵石+'+n, 0, n); }}
+  ],
+
+  '古妖战场': ()=>[
+    {p:0.20, fn: async ()=>{
+      let c = randInt(9,15);
+      if(S.race === '妖族'){ c += 3; return R('凶兽真血', '服下太古凶兽真血，肉身暴涨，修为+'+c+'（妖族额外+3）', c, 0); }
+      return R('凶兽真血', '服下太古凶兽真血，肉身暴涨，修为+'+c, c, 0);
+    }},
+    {p:0.20, fn: async ()=>{
+      if(S.race === '妖族'){ const c=randInt(10,20); return R('残破妖丹', '拾得残破妖丹，炼化后妖力大增，修为+'+c, c, 0); }
+      return null;
+    }},
+    {p:0.15, fn: async ()=>{ const n=randInt(10,30); return R('上古储物袋', '捡到上古妖族的储物袋，灵石+'+n, 0, n); }},
+    {p:0.20, fn: async ()=> R('骸骨爆炸', '两具上古妖兽骸骨灵力爆炸，躲避不及，修为-6', -6, 0)}
+  ],
+
+  '碑林': ()=>[
+    {p:0.15, fn: async ()=>{
+      if(S.race === '妖族'){ const c=randInt(8,10); return R('参悟妖法', '参悟无上妖法，修为+'+c, c, 0); }
+      return R('售卖拓本', '无法参悟妖法，但拓本卖给妖族，灵石+15', 0, 15);
+    }},
+    {p:0.15, fn: async ()=> R('石碑碎裂', '石碑碎裂，灵气将你震飞，修为-3、灵石-4', -3, -4)},
+    {p:0.15, fn: async ()=>{ const n=randInt(5,15); return R('灵光宝石', '得到一枚灵光宝石，灵石+'+n, 0, n); }}
+  ],
+
+  /* ---------------- 鬼界 ---------------- */
+  '鬼枯林': ()=>[
+    {p:0.30, fn: async ()=>{
+      if(S.race === '鬼族'){ const c=randInt(2,5); return R('阴风洗刷', '被阴风洗刷，魂魄凝实，修为+'+c, c, 0); }
+      return null;
+    }},
+    {p:0.20, fn: async ()=>{ const c=randInt(3,5); return R('无主鬼火', '吸收一团无主鬼火，神魂微暖，修为+'+c, c, 0); }}
+  ],
+
+  '忘川河': ()=>[
+    {p:0.20, fn: async ()=>{ const c=randInt(2,5); return R('忘川水', '掬起忘川水洗涤神魂，修为+'+c, c, 0); }}
+  ],
+
+  '枉死城': ()=>[
+    {p:0.20, fn: async ()=>{
+      if(S.race !== '鬼族'){ const c=randInt(4,8); return R('超度冤魂', '超度迷惘冤魂，功德回馈，修为+'+c, c, 0); }
+      return null;
+    }},
+    {p:0.20, fn: async ()=>{
+      if(S.race === '鬼族') return R('怨气滋养', '受城中怨气滋养，修为+5', 5, 0);
+      const c = randInt(2,5);
+      return R('怨气侵蚀', '被强烈怨气侵蚀，修为-'+c, -c, 0);
+    }},
+    {p:0.20, fn: async ()=>{
+      if(S.race === '鬼族'){
+        const take = await modal(
+          '<div class="modal-text">在废弃城主府翻出一件<b>阴属性法器</b>，如何处置？</div>',
+          [{text:'兑换灵石', value:false, cls:'btn-ghost'},{text:'为己所用', value:true}]
+        );
+        if(take) return R('阴属性法器', '阴属性法器为己所用，修为+5', 5, 0);
+        return R('阴属性法器', '阴属性法器兑换灵石+6', 0, 6);
+      }
+      return R('阴属性法器', '阴属性法器仅可兑换灵石+6', 0, 6);
+    }},
+    {p:0.15, fn: async ()=> R('煞鬼追杀', '被煞鬼追杀，受了轻伤，修为-2', -2, 0)}
+  ],
+
+  /* ---------------- 魔界 ---------------- */
+  '赤狱峡': ()=>[
+    {p:0.20, fn: async ()=>{
+      if(S.race === '魔族'){ const c=randInt(3,5); return R('地火淬体', '引地火魔气淬炼体魄，修为+'+c, c, 0); }
+      return null;
+    }},
+    {p:0.20, fn: async ()=>{ const n=randInt(3,5); return R('火魔晶', '挖出高纯度火魔晶，灵石+'+n, 0, n); }}
+  ],
+
+  '万幡林': ()=>[
+    {p:0.20, fn: async ()=>{
+      if(S.race === '魔族'){ const c=randInt(2,4); return R('吸收魔气', '吸收幡林中精纯魔气，修为+'+c, c, 0); }
+      return null;
+    }},
+    {p:0.20, fn: async ()=> R('魔道阵法', '在阵法边缘感悟魔道阵法之理，修为+3', 3, 0)}
+  ],
+
+  '魔雾关': ()=>[
+    {p:0.20, fn: async ()=>{ const c=randInt(4,8); return R('参悟魔阵', '参悟上古魔阵运转轨迹，修为+'+c, c, 0); }},
+    {p:0.20, fn: async ()=>{
+      if(S.race === '魔族'){ const c=randInt(5,8); return R('炼化魔兵', '炼化断裂魔兵的魔气，修为+'+c, c, 0); }
+      return null;
+    }},
+    {p:0.15, fn: async ()=>{
+      if(S.race !== '魔族') return R('致命魔雾', '吸入致命魔雾，经脉受损，修为-4', -4, 0);
+      return null;
+    }}
+  ],
+
+  '万花秘境': ()=>[
+    {p:0.20, fn: async ()=>{ const c=randInt(10,19); return R('万花大阵', '领悟万花大阵真谛，修为+'+c, c, 0); }},
+    {p:0.20, fn: async ()=> R('致命花粉', '吸入致命花粉，修为-5', -5, 0)}
+  ]
+};
+
+/* =====================================================================
+   事件主流程
+   ===================================================================== */
+async function runEvent(realm, domain){
+  const list = SPECIALS[realm.name];
+  if(list){
+    const sp = list();
+    const r = Math.random();
+    let acc = 0;
+    for(const s of sp){
+      acc += s.p;
+      if(r < acc){
+        const out = await s.fn(realm, domain);
+        if(out) return out;
+        break;
+      }
+    }
+  }
+  return await genericEvent(realm, domain);
+}
+
+/* =====================================================================
+   渲染
+   ===================================================================== */
+function renderBanner(){
+  const n = $('bName'), st = $('bStats');
+  if(!S.name){
+    n.textContent = '尚未建立道号';
+    st.innerHTML = '';
+    return;
+  }
+  n.textContent = S.name + ' · ' + S.race;
+  // 横幅去掉灵石数量
+  st.innerHTML =
+    '<span>'+getRealm(S.cult)+'</span>' +
+    '<span>修为 '+S.cult+'</span>';
+}
+
+function profileHTML(){
+  return `
+  <div class="card">
+    <div class="card-title">建立道号</div>
+    <div class="hint">请填写个人信息后开始今日修炼</div>
+    <label class="field"><span>姓名</span><input id="f-name" maxlength="12" placeholder="请输入道号"></label>
+    <label class="field"><span>修为值</span><input id="f-cult" type="number" min="0" max="9999" step="1" placeholder="例如 120"></label>
+    <div class="field" style="align-items:flex-start">
+      <span style="padding-top:6px">种族</span>
+      <div class="grid2" style="flex:1">
+        <button class="sbtn" data-race="人族"><b>人族</b></button>
+        <button class="sbtn" data-race="妖族"><b>妖族</b></button>
+        <button class="sbtn" data-race="鬼族"><b>鬼族</b></button>
+        <button class="sbtn" data-race="魔族"><b>魔族</b></button>
+      </div>
+    </div>
+    <button class="btn" id="f-submit">确定</button>
+  </div>`;
+}
+
+function modeHTML(){
+  return `
+  <div class="card">
+    <div class="card-title">今日修行</div>
+    <div class="hint">二选一，当日不可回退</div>
+    <button class="btn" data-act="daily">日常修炼</button>
+    <button class="btn btn-ghost" data-act="trial">秘境试炼</button>
+  </div>`;
+}
+
+function bagHTML(){
+  const b = S.bag;
+  return `
+  <div class="card">
+    <div class="card-title">储物袋</div>
+    <div class="hint">填写随身携带的道具数量（0 或以上的整数）</div>
+    <label class="field"><span>聚气丹</span><input type="number" min="0" step="1" id="bag-聚气丹" value="${b.聚气丹||0}"></label>
+    <label class="field"><span>双倍卡</span><input type="number" min="0" step="1" id="bag-双倍卡" value="${b.双倍卡||0}"></label>
+    <label class="field"><span>回灵散</span><input type="number" min="0" step="1" id="bag-回灵散" value="${b.回灵散||0}"></label>
+    <label class="field"><span>护道符</span><input type="number" min="0" step="1" id="bag-护道符" value="${b.护道符||0}"></label>
+    <button class="btn" id="bag-submit">确认储物袋</button>
+  </div>`;
+}
+
+function domainHTML(){
+  const btns = DOMAINS.map(d=>{
+    const own = (S.race === d.race);
+    return `<button class="sbtn" data-act="enter" data-domain="${d.id}">
+      <b>${d.entry}</b><small>${d.name}${own?' · 本族':''}</small>
+    </button>`;
+  }).join('');
+  return `
+  <div class="card">
+    <div class="card-title">选择界域</div>
+    <div class="hint">自由进入本种族地界的秘境；进入其他种族地界需耗费4修为值且有失败风险（修为越高风险越低）。</div>
+    <div class="grid2">${btns}</div>
+  </div>`;
+}
+
+function realmListHTML(){
+  const d = DOMAINS.find(x=>x.id===S.domain);
+  const items = S.list.map((r,i)=>{
+    const cls = r.danger==='high' ? 'sbtn high' : (r.danger==='mid' ? 'sbtn mid' : 'sbtn');
+    const tag = r.danger==='high' ? '<small>高危</small>' : (r.danger==='mid' ? '<small>中危</small>' : '<small>普通</small>');
+    return `<button class="${cls}" data-act="pick" data-idx="${i}" ${S.trialsLeft<=0?'disabled':''}>
+      <b>${r.name}</b>${tag}
+    </button>`;
+  }).join('');
+  return `
+  <div class="card">
+    <div class="card-title">${d?d.name:''} · 秘境</div>
+    <div class="grid2">${items}</div>
+    <button class="btn btn-ghost" data-act="changeDomain" style="margin-top:10px">更换界域</button>
+  </div>`;
+}
+
+function trialHTML(){
+  if(!S.bagDone) return bagHTML();
+
+  let html = `
+  <div class="card">
+    <div class="card-title">秘境试炼</div>
+    <div class="rowline"><span>今日剩余次数</span><b>${S.trialsLeft} 次</b></div>
+    <div class="rowline"><span>储物袋</span><b>聚气丹×${S.bag.聚气丹} 双倍卡×${S.bag.双倍卡} 回灵散×${S.bag.回灵散} 护道符×${S.bag.护道符}</b></div>
+  </div>`;
+
+  if(S.trialsLeft <= 0 && S.bag.聚气丹 <= 0){
+    html += `<div class="card"><div class="hint">今日试炼次数已用完，明日再来。</div></div>`;
+  }
+
+  if(!S.domain){
+    html += domainHTML();
+  } else {
+    html += realmListHTML();
+  }
+  return html;
+}
+
+function recordsHTML(){
+  if(!S.records.length){
+    return `<div class="card"><div class="card-title">修炼记录</div><div class="hint">暂无记录</div></div>`;
+  }
+  
+  const rows = S.records.map(r=>{
+    // 数值格式化
+    const cStr = (r.cult > 0 ? '+'+r.cult : (r.cult < 0 ? r.cult : (r.cult === 0 ? '0' : '-')));
+    const sStr = (r.stone > 0 ? '+'+r.stone : (r.stone < 0 ? r.stone : (r.stone === 0 ? '0' : '-')));
+    const cCls = r.cult > 0 ? 'color:#059669' : (r.cult < 0 ? 'color:#dc2626' : 'color:#9d94b8');
+    const sCls = r.stone > 0 ? 'color:#059669' : (r.stone < 0 ? 'color:#dc2626' : 'color:#9d94b8');
+    
+    // 界域·秘境名称简化
+    let dom = r.domain || '-';
+    if (r.realm && !['旧记录', '建档', '修炼', '进入'].includes(r.realm)) {
+      dom = dom + '·' + r.realm;
+    } else if (r.realm === '修炼') {
+      dom = '日常';
+    } else if (r.realm === '建档') {
+      dom = '建档';
+    } else if (r.realm === '进入') {
+      dom = '进入·' + dom;
+    }
+    
+    // 时间格式化（分两行）
+    let timeHtml = '';
+    if (r.time && r.time.includes(' ')) {
+      const parts = r.time.split(' ');
+      timeHtml = `<div style="font-size:9px">${parts[0]}</div><div>${parts[1]}</div>`;
+    } else {
+      timeHtml = r.time || '-';
+    }
+    
+    let statHtml = '';
+    if (r.cult !== '-' || r.stone !== '-') {
+      statHtml = `<span style="${cCls}">${cStr}</span> / <span style="${sCls}">${sStr}</span>`;
+    } else {
+      statHtml = '-';
+    }
+    
+    return `<tr>
+      <td>${dom}</td>
+      <td class="td-result">${r.result || ''}</td>
+      <td>${statHtml}</td>
+      <td class="td-time">${timeHtml}</td>
+    </tr>`;
+  }).join('');
+  
+  return `<div class="card">
+    <div class="card-title"><span>修炼记录</span><span style="font-size:12px;color:#a79bc4;font-weight:400">共 ${S.records.length} 条</span></div>
+    <div class="table-wrap">
+      <table class="rec-table">
+        <thead>
+          <tr>
+            <th style="width:22%">界域/秘境</th>
+            <th style="width:43%">结果</th>
+            <th style="width:20%">修为/灵石</th>
+            <th style="width:15%">时间</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+let selectedRace = '';
+
+function render(){
+  checkDay();
+  renderBanner();
+  const app = $('app');
+  let html = '';
+
+  if(!S.name){
+    app.innerHTML = profileHTML();
+    bindProfile();
+    return;
+  }
+
+  if(S.mode === ''){
+    html += modeHTML();
+  } else if(S.mode === 'daily'){
+    html += `<div class="card">
+      <div class="card-title">日常修炼</div>
+      <div class="hint">今日已完成日常修炼：修为 +10，灵石 +2。</div>
+      <div class="rowline"><span>当前境界</span><b>${getRealm(S.cult)}</b></div>
+      <div class="rowline"><span>当前修为</span><b>${S.cult}</b></div>
+      <div class="rowline"><span>当前灵石</span><b>${S.stones}</b></div>
+    </div>`;
+  } else {
+    html += trialHTML();
+  }
+
+  html += recordsHTML();
+  app.innerHTML = html;
+  bindApp();
+}
+
+/* =====================================================================
+   事件绑定
+   ===================================================================== */
+function bindProfile(){
+  document.querySelectorAll('[data-race]').forEach(el=>{
+    el.onclick = ()=>{
+      document.querySelectorAll('[data-race]').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');
+      selectedRace = el.dataset.race;
+    };
+  });
+  const btn = $('f-submit');
+  if(!btn) return;
+  btn.onclick = ()=>{
+    const name = ($('f-name').value || '').trim();
+    const cultRaw = $('f-cult').value;
+    if(!name){ toast('请输入姓名'); return; }
+    if(!selectedRace){ toast('请选择种族'); return; }
+    const cv = Number(cultRaw);
+    if(cultRaw === '' || isNaN(cv) || cv < 0 || !Number.isInteger(cv)){
+      toast('修为值需为0或以上整数'); return;
+    }
+    S.name = name;
+    S.race = selectedRace;
+    S.cult = cv;
+    S.stones = 0;
+    S.day = dayStr();
+    S.mode = '';
+    S.trialsLeft = 5;
+    S.trialsMax = 5;
+    S.bagDone = false;
+    S.domainCount = {};
+    S.domain = '';
+    S.list = [];
+    
+    addRecord({
+      time: nowStr(),
+      name: name,
+      domain: '-',
+      realm: '建档',
+      result: '建立道号「'+name+'」，种族'+selectedRace+'，修为'+cv+'（'+getRealm(cv)+'）',
+      cult: cv > 0 ? '+'+cv : '-',
+      stone: '-',
+      times: '-'
+    });
+    
+    render();
+  };
+}
+
+function bindApp(){
+  const app = $('app');
+
+  const dailyBtn = app.querySelector('[data-act="daily"]');
+  if(dailyBtn) dailyBtn.onclick = ()=>{
+    if(S.mode !== '') return;
+    S.mode = 'daily';
+    S.cult += 10;
+    S.stones += 2;
+    
+    addRecord({
+      time: nowStr(),
+      name: S.name,
+      domain: '日常',
+      realm: '修炼',
+      result: '日常修炼完成',
+      cult: '+10',
+      stone: '+2',
+      times: 1
+    });
+    
+    render();
+  };
+  
+  const trialBtn = app.querySelector('[data-act="trial"]');
+  if(trialBtn) trialBtn.onclick = ()=>{
+    if(S.mode !== '') return;
+    S.mode = 'trial';
+    save();
+    render();
+  };
+
+  const bagBtn = $('bag-submit');
+  if(bagBtn) bagBtn.onclick = ()=>{
+    const keys = ['聚气丹','双倍卡','回灵散','护道符'];
+    const tmp = {};
+    for(const k of keys){
+      const el = $('bag-'+k);
+      const v = el ? el.value.trim() : '0';
+      const n = Number(v);
+      if(v === '' || isNaN(n) || n < 0 || !Number.isInteger(n)){
+        toast('「'+k+'」需填写0或以上整数'); return;
+      }
+      tmp[k] = n;
+    }
+    S.bag = tmp;
+    S.bagDone = true;
+    save();
+    render();
+  };
+
+  app.querySelectorAll('[data-act="enter"]').forEach(el=>{
+    el.onclick = ()=> enterDomain(el.dataset.domain);
+  });
+
+  app.querySelectorAll('[data-act="pick"]').forEach(el=>{
+    el.onclick = ()=> pickRealm(Number(el.dataset.idx));
+  });
+
+  const cd = app.querySelector('[data-act="changeDomain"]');
+  if(cd) cd.onclick = ()=>{
+    S.domain = '';
+    S.list = [];
+    save();
+    render();
+  };
+}
+
+/* =====================================================================
+   界域进入
+   ===================================================================== */
+function crossRate(cult){
+  if(cult < 300) return 0.50;
+  if(cult < 600) return 0.60;
+  if(cult < 800) return 0.80;
+  if(cult < 1000) return 0.90;
+  return 1.0;
+}
+function genList(domain){
+  const base = REGION_DATA[domain].map(r=>({name:r.name, danger:r.danger}));
+  if(domain === 'human' && chance(0.15)) base.push({name:'无坳山秘境', danger:'high'});
+  if(domain === 'yao' && chance(0.15)){
+    base.push({name:'古妖战场', danger:'high'});
+    base.push({name:'碑林', danger:'high'});
+  }
+  if(domain === 'mo' && chance(0.10)) base.push({name:'万花秘境', danger:'high'});
+  return base;
+}
+
+function enterDomain(id){
+  const d = DOMAINS.find(x=>x.id===id);
+  if(!d) return;
+  const own = (S.race === d.race);
+
+  if(own){
+    S.domain = id;
+    S.list = genList(id);
+    addRecord({
+      time: nowStr(), name: S.name, domain: d.name, realm: '进入',
+      result: '进入'+d.name+'（本族地界）', cult: '-', stone: '-', times: '-'
+    });
+    render();
+    return;
+  }
+
+  if(S.cult < 4){
+    toast('修为不足4点，无法跨界');
+    return;
+  }
+  S.cult -= 4;
+  const rate = crossRate(S.cult);
+  
+  if(Math.random() < rate){
+    S.domain = id;
+    S.list = genList(id);
+    addRecord({
+      time: nowStr(), name: S.name, domain: d.name, realm: '跨界',
+      result: '跨界前往'+d.name+'成功', cult: '-4', stone: '-', times: '-'
+    });
+  } else {
+    addRecord({
+      time: nowStr(), name: S.name, domain: d.name, realm: '跨界',
+      result: '跨界前往'+d.name+'失败，打道回府', cult: '-4', stone: '-', times: '-'
+    });
+  }
+  render();
+}
+
+/* =====================================================================
+   秘境试炼（核心逻辑）
+   ===================================================================== */
+let busy = false;
+
+async function pickRealm(idx){
+  if(busy) return;
+  if(S.trialsLeft <= 0){ toast('今日试炼次数已用完'); return; }
+  const realm = S.list[idx];
+  if(!realm) return;
+
+  busy = true;
+  try{
+    S.trialsLeft--;
+    const domain = S.domain;
+
+    // 1. 先抽卡得到初步结果
+    const r = await runEvent(realm, domain);
+    let finalCult = r.cult || 0;
+    let finalStone = r.stone || 0;
+    let finalText = r.text || '';
+    let title = r.title || realm.name;
+
+    // 2. 双倍卡询问（带上试炼内容）
+    if(finalCult >= 0 && finalStone >= 0 && (finalCult > 0 || finalStone > 0) && S.bag.双倍卡 > 0){
+      const use = await ask('本次结果：<br><b>' + finalText + '</b><br><br>是否使用【双倍卡】翻倍？（剩余 '+S.bag.双倍卡+' 张）');
+      if(use){
+        S.bag.双倍卡--;
+        finalCult *= 2;
+        finalStone *= 2;
+        finalText += '（双倍卡生效）';
+      }
+    }
+
+    // 3. 护道符询问（带上试炼内容）
+    if(finalCult < 0 && S.bag.护道符 > 0){
+      const use = await ask('本次结果：<br><b>' + finalText + '</b><br><br>是否使用【护道符】免疫此修为减少？（剩余 '+S.bag.护道符+' 张）');
+      if(use){
+        S.bag.护道符--;
+        finalText += '（护道符免疫'+finalCult+'修为）';
+        finalCult = 0;
+      }
+    }
+
+    // 4. 界域侵蚀判断
+    S.domainCount[domain] = (S.domainCount[domain] || 0) + 1;
+    const cnt = S.domainCount[domain];
+    let corr = '';
+    if(cnt > 2 && chance(0.20)){
+      if(domain === 'gui' && S.race !== '鬼族') corr = '鬼气入体';
+      else if(domain === 'yao' && S.race !== '妖族') corr = '妖气迷障';
+      else if(domain === 'mo' && S.race !== '魔族') corr = '魔气入体';
+      else if(domain !== 'gui' && S.race === '鬼族') corr = '鬼族衰微';
+    }
+    
+    // 5. 回灵散询问（带上侵蚀文本）
+    if(corr){
+      let used = false;
+      if(S.bag.回灵散 > 0){
+        used = await ask('额外触发【'+corr+'】，修为-4。<br><br>是否使用【回灵散】免疫？（剩余 '+S.bag.回灵散+' 份）');
+        if(used) S.bag.回灵散--;
+      }
+      if(used){
+        finalText += '（'+corr+'被回灵散化解）';
+      } else {
+        finalCult -= 4;
+        finalText += '（'+corr+'：修为-4）';
+      }
+    }
+
+    // 6. 结算并更新状态
+    S.cult = Math.max(0, S.cult + finalCult);
+    S.stones = Math.max(0, S.stones + finalStone);
+
+    const log = {
+      time: nowStr(),
+      name: S.name,
+      domain: DOMAINS.find(x=>x.id===domain).name,
+      realm: realm.name,
+      result: finalText,
+      title: title,
+      cult: finalCult,
+      stone: finalStone,
+      times: 1
+    };
+    
+    addRecord(log);
+
+    // 7. 弹出最终结算大弹窗
+    await showResultModal(log);
+
+    // 8. 聚气丹询问
+    if(S.trialsLeft === 0 && S.bag.聚气丹 > 0){
+      const use = await ask('今日五次试炼已结束，是否使用【聚气丹】增加一次试炼？（剩余 '+S.bag.聚气丹+' 颗）');
+      if(use){
+        S.bag.聚气丹--;
+        S.trialsLeft = 1;
+      }
+    }
+
+    render();
+  }catch(e){
+    console.error(e);
+    toast('出了点小状况，请重试');
+    render();
+  }finally{
+    busy = false;
+  }
+}
+
+/* =====================================================================
+   启动
+   ===================================================================== */
+load();
+checkDay();
+save();
+render();
+</script>
+</body>
+</html>
