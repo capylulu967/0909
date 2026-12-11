@@ -316,6 +316,10 @@ function checkDay(){
   const d = dayStr();
   if(S.day !== d){
     S.day = d;
+    // 每天强制重新输入角色信息
+    S.name = '';
+    S.race = '';
+    S.cult = 0;
     S.mode = '';
     S.trialsLeft = 5;
     S.trialsMax = 5;
@@ -326,7 +330,6 @@ function checkDay(){
     save();
   }
 }
-
 /* =====================================================================
    弹窗 / 询问
    ===================================================================== */
@@ -472,7 +475,7 @@ async function genericEvent(realm, domain){
     return R('偶遇机缘', '偶遇机缘，修为+'+c, c, 0);
   }
   if(kind === 'orangehit'){
-    return R('神秘生物冲撞', '遇到了一只头顶橘子的黄色神秘生物，他喊着噜噜噜朝你冲了过来，把你创飞了，修为值-4', -4, 0);
+    return R('神秘生物冲撞', '遇到了一只头顶橘子的黄色神秘生物，他喊着噜噜噜朝你冲了过来，把你创飞了，修为值-6', -6, 0);
   }
   if(kind === 'orangedrop'){
     const n = danger==='normal' ? 3 : (danger==='mid' ? 6 : 9);
@@ -757,8 +760,8 @@ function renderBanner(){
 function profileHTML(){
   return `
   <div class="card">
-    <div class="card-title">建立道号</div>
-    <div class="hint">请填写个人信息后开始今日修炼</div>
+    <div class="card-title">今日建档</div>
+    <div class="hint">新的一天，请重新确认道号、修为与种族</div>
     <label class="field"><span>姓名</span><input id="f-name" maxlength="12" placeholder="请输入道号"></label>
     <label class="field"><span>修为值</span><input id="f-cult" type="number" min="0" max="9999" step="1" placeholder="例如 120"></label>
     <div class="field" style="align-items:flex-start">
