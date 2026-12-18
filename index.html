@@ -270,7 +270,7 @@ function defaultState(){
     domainCount:{}, domain:'', list:[],
     records:[], pets:[],
     dayGain:{cult:0, stone:0},
-    pillsUsed:0
+    bagUsed:{聚气丹:0,双倍卡:0,回灵散:0,护道符:0}
   };
 }
 let S = defaultState();
@@ -304,7 +304,7 @@ function load(){
       if(!Array.isArray(S.list)) S.list = [];
       if(!S.domainCount || typeof S.domainCount!=='object') S.domainCount = {};
       S.dayGain = Object.assign({cult:0, stone:0}, S.dayGain || {});
-      if(typeof S.pillsUsed !== 'number') S.pillsUsed = 0;
+      S.bagUsed = Object.assign({聚气丹:0,双倍卡:0,回灵散:0,护道符:0}, S.bagUsed || {});
     }
   }catch(e){ S = defaultState(); }
 }
@@ -332,7 +332,7 @@ function checkDay(){
     S.domain = '';
     S.list = [];
     S.dayGain = {cult:0, stone:0};
-    S.pillsUsed = 0;
+    S.bagUsed = {聚气丹:0,双倍卡:0,回灵散:0,护道符:0};
     save();
   }
 }
@@ -380,8 +380,8 @@ function showResultModal(log){
       const cls = log.stone > 0 ? 'tag-green' : 'tag-red';
       statsHtml += `<span class="stat-tag ${cls}">灵石 ${log.stone > 0 ? '+' : ''}${log.stone}</span>`;
     }
-    if(S.pillsUsed > 0){
-      statsHtml += `<span class="stat-tag" style="background:#ede9fe;color:#6d28d9">聚气丹×${S.pillsUsed}</span>`;
+    if(S.bagUsed && S.bagUsed.聚气丹 > 0){
+      statsHtml += `<span class="stat-tag" style="background:#ede9fe;color:#6d28d9">聚气丹×${S.bagUsed.聚气丹}</span>`;
     }
     
     mask.innerHTML = `
@@ -870,11 +870,12 @@ function recordsHTML(){
     const g = S.dayGain || {cult:0, stone:0};
     const cTxt = (g.cult > 0 ? '+' : '') + g.cult;
     const sTxt = (g.stone > 0 ? '+' : '') + g.stone;
+    const bu = S.bagUsed || {聚气丹:0,双倍卡:0,回灵散:0,护道符:0};
     head = `<div class="card">
       <div class="card-title">今日结算</div>
       <div class="rowline"><span>今日修为合计</span><b>${cTxt}</b></div>
       <div class="rowline"><span>今日灵石合计</span><b>${sTxt}</b></div>
-      <div class="rowline"><span>聚气丹使用</span><b>${S.pillsUsed||0} 次</b></div>
+      <div class="rowline"><span>储物袋使用</span><b>聚气丹×${bu.聚气丹||0} 双倍卡×${bu.双倍卡||0} 回灵散×${bu.回灵散||0} 护道符×${bu.护道符||0}</b></div>
     </div>`;
   }
 
@@ -1011,7 +1012,7 @@ function bindProfile(){
     S.domain = '';
     S.list = [];
     S.dayGain = {cult:0, stone:0};
-    S.pillsUsed = 0;
+    S.bagUsed = {聚气丹:0,双倍卡:0,回灵散:0,护道符:0};
     
     addRecord({
       time: nowStr(),
@@ -1184,6 +1185,7 @@ async function pickRealm(idx){
       const use = await ask('本次结果：<br><b>' + finalText + '</b><br><br>是否使用【双倍卡】翻倍？（剩余 '+S.bag.双倍卡+' 张）');
       if(use){
         S.bag.双倍卡--;
+        S.bagUsed.双倍卡++;
         finalCult *= 2;
         finalStone *= 2;
         finalText += '（双倍卡生效）';
@@ -1195,6 +1197,7 @@ async function pickRealm(idx){
       const use = await ask('本次结果：<br><b>' + finalText + '</b><br><br>是否使用【护道符】免疫此修为减少？（剩余 '+S.bag.护道符+' 张）');
       if(use){
         S.bag.护道符--;
+        S.bagUsed.护道符++;
         finalText += '（护道符免疫'+finalCult+'修为）';
         finalCult = 0;
       }
@@ -1216,7 +1219,10 @@ async function pickRealm(idx){
       let used = false;
       if(S.bag.回灵散 > 0){
         used = await ask('额外触发【'+corr+'】，修为-4。<br><br>是否使用【回灵散】免疫？（剩余 '+S.bag.回灵散+' 份）');
-        if(used) S.bag.回灵散--;
+        if(used){
+          S.bag.回灵散--;
+          S.bagUsed.回灵散++;
+        }
       }
       if(used){
         finalText += '（'+corr+'被回灵散化解）';
@@ -1255,7 +1261,7 @@ async function pickRealm(idx){
       if(use){
         S.bag.聚气丹--;
         S.trialsLeft = 1;
-        S.pillsUsed = (S.pillsUsed||0) + 1;
+        S.bagUsed.聚气丹++;
         // 在刚写入的这条记录结果后追加「（聚气丹生效）」，格式与双倍卡一致
         if(S.records[0]){
           S.records[0].result = (S.records[0].result || '') + '（聚气丹生效）';
