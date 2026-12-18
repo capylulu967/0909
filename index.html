@@ -852,17 +852,8 @@ function trialHTML(){
     <div class="rowline"><span>储物袋</span><b>聚气丹×${S.bag.聚气丹} 双倍卡×${S.bag.双倍卡} 回灵散×${S.bag.回灵散} 护道符×${S.bag.护道符}</b></div>
   </div>`;
 
-  if(S.trialsLeft <= 0){
-    const g = S.dayGain || {cult:0, stone:0};
-    const cTxt = (g.cult > 0 ? '+' : '') + g.cult;
-    const sTxt = (g.stone > 0 ? '+' : '') + g.stone;
-    html += `<div class="card">
-      <div class="card-title">今日结算</div>
-      <div class="hint">今日试炼次数已用完，明日再来。</div>
-      <div class="rowline"><span>今日修为合计</span><b>${cTxt}</b></div>
-      <div class="rowline"><span>今日灵石合计</span><b>${sTxt}</b></div>
-      <div class="rowline"><span>聚气丹使用</span><b>${S.pillsUsed||0} 次</b></div>
-    </div>`;
+  if(S.trialsLeft <= 0 && S.bag.聚气丹 <= 0){
+    html += `<div class="card"><div class="hint">今日试炼次数已用完，明日再来。</div></div>`;
   }
 
   if(!S.domain){
@@ -874,8 +865,21 @@ function trialHTML(){
 }
 
 function recordsHTML(){
+  let head = '';
+  if(S.mode === 'trial' && S.trialsLeft <= 0){
+    const g = S.dayGain || {cult:0, stone:0};
+    const cTxt = (g.cult > 0 ? '+' : '') + g.cult;
+    const sTxt = (g.stone > 0 ? '+' : '') + g.stone;
+    head = `<div class="card">
+      <div class="card-title">今日结算</div>
+      <div class="rowline"><span>今日修为合计</span><b>${cTxt}</b></div>
+      <div class="rowline"><span>今日灵石合计</span><b>${sTxt}</b></div>
+      <div class="rowline"><span>聚气丹使用</span><b>${S.pillsUsed||0} 次</b></div>
+    </div>`;
+  }
+
   if(!S.records.length){
-    return `<div class="card"><div class="card-title">修炼记录</div><div class="hint">暂无记录</div></div>`;
+    return head + `<div class="card"><div class="card-title">修炼记录</div><div class="hint">暂无记录</div></div>`;
   }
   
   const rows = S.records.map(r=>{
@@ -921,7 +925,7 @@ function recordsHTML(){
     </tr>`;
   }).join('');
   
-  return `<div class="card">
+  return head + `<div class="card">
     <div class="card-title"><span>修炼记录</span><span style="font-size:12px;color:#a79bc4;font-weight:400">共 ${S.records.length} 条</span></div>
     <div class="table-wrap">
       <table class="rec-table">
@@ -1252,6 +1256,11 @@ async function pickRealm(idx){
         S.bag.聚气丹--;
         S.trialsLeft = 1;
         S.pillsUsed = (S.pillsUsed||0) + 1;
+        // 在刚写入的这条记录结果后追加「（聚气丹生效）」，格式与双倍卡一致
+        if(S.records[0]){
+          S.records[0].result = (S.records[0].result || '') + '（聚气丹生效）';
+          save();
+        }
       }
     }
 
