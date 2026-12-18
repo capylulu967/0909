@@ -270,7 +270,8 @@ function defaultState(){
     domainCount:{}, domain:'', list:[],
     records:[], pets:[],
     dayGain:{cult:0, stone:0},
-    bagUsed:{聚气丹:0,双倍卡:0,回灵散:0,护道符:0}
+    bagUsed:{聚气丹:0,双倍卡:0,回灵散:0,护道符:0},
+    giftBag:{聚气丹:0, 回灵散:0}
   };
 }
 let S = defaultState();
@@ -305,6 +306,7 @@ function load(){
       if(!S.domainCount || typeof S.domainCount!=='object') S.domainCount = {};
       S.dayGain = Object.assign({cult:0, stone:0}, S.dayGain || {});
       S.bagUsed = Object.assign({聚气丹:0,双倍卡:0,回灵散:0,护道符:0}, S.bagUsed || {});
+      S.giftBag = Object.assign({聚气丹:0, 回灵散:0}, S.giftBag || {});
     }
   }catch(e){ S = defaultState(); }
 }
@@ -333,6 +335,7 @@ function checkDay(){
     S.list = [];
     S.dayGain = {cult:0, stone:0};
     S.bagUsed = {聚气丹:0,双倍卡:0,回灵散:0,护道符:0};
+    S.giftBag = {聚气丹:0, 回灵散:0};
     save();
   }
 }
@@ -492,8 +495,8 @@ async function genericEvent(realm, domain){
   }
   if(kind === 'orangepill'){
     const pill = pick(['聚气丹','回灵散']);
-    S.bag[pill] = (S.bag[pill]||0) + 1;
-    return R('神秘生物赠药', '遇到了一只头顶橘子的黄色神秘生物，他说他迷路了，给了你一颗'+pill+'问你能不能给他带路，'+pill+'+1', 0, 0);
+    S.giftBag[pill] = (S.giftBag[pill]||0) + 1;
+    return R('神秘生物赠药', '遇到了一只头顶橘子的黄色神秘生物，他说他迷路了，给了你一颗'+pill+'问你能不能给他带路，'+pill+'+1（当日不可用）', 0, 0);
   }
   // flavor
   const fl = FLAVORS[realm.name] || ['你在秘境中静修片刻'];
@@ -871,11 +874,17 @@ function recordsHTML(){
     const cTxt = (g.cult > 0 ? '+' : '') + g.cult;
     const sTxt = (g.stone > 0 ? '+' : '') + g.stone;
     const bu = S.bagUsed || {聚气丹:0,双倍卡:0,回灵散:0,护道符:0};
+    const gb = S.giftBag || {聚气丹:0, 回灵散:0};
+    let giftLine = '';
+    if((gb.聚气丹||0) > 0 || (gb.回灵散||0) > 0){
+      giftLine = `<div class="rowline"><span>神秘生物赠药</span><b>聚气丹×${gb.聚气丹||0} 回灵散×${gb.回灵散||0}</b></div>`;
+    }
     head = `<div class="card">
       <div class="card-title">今日结算</div>
       <div class="rowline"><span>今日修为合计</span><b>${cTxt}</b></div>
       <div class="rowline"><span>今日灵石合计</span><b>${sTxt}</b></div>
       <div class="rowline"><span>储物袋使用</span><b>聚气丹×${bu.聚气丹||0} 双倍卡×${bu.双倍卡||0} 回灵散×${bu.回灵散||0} 护道符×${bu.护道符||0}</b></div>
+      ${giftLine}
     </div>`;
   }
 
@@ -1013,6 +1022,7 @@ function bindProfile(){
     S.list = [];
     S.dayGain = {cult:0, stone:0};
     S.bagUsed = {聚气丹:0,双倍卡:0,回灵散:0,护道符:0};
+    S.giftBag = {聚气丹:0, 回灵散:0};
     
     addRecord({
       time: nowStr(),
