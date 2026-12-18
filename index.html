@@ -268,7 +268,9 @@ function defaultState(){
     bag:{聚气丹:0,双倍卡:0,回灵散:0,护道符:0},
     bagDone:false,
     domainCount:{}, domain:'', list:[],
-    records:[], pets:[]
+    records:[], pets:[],
+    dayGain:{cult:0, stone:0},
+    pillsUsed:0
   };
 }
 let S = defaultState();
@@ -301,6 +303,8 @@ function load(){
       
       if(!Array.isArray(S.list)) S.list = [];
       if(!S.domainCount || typeof S.domainCount!=='object') S.domainCount = {};
+      S.dayGain = Object.assign({cult:0, stone:0}, S.dayGain || {});
+      if(typeof S.pillsUsed !== 'number') S.pillsUsed = 0;
     }
   }catch(e){ S = defaultState(); }
 }
@@ -327,6 +331,8 @@ function checkDay(){
     S.domainCount = {};
     S.domain = '';
     S.list = [];
+    S.dayGain = {cult:0, stone:0};
+    S.pillsUsed = 0;
     save();
   }
 }
@@ -373,6 +379,9 @@ function showResultModal(log){
     if(log.stone !== 0 && log.stone !== '-') {
       const cls = log.stone > 0 ? 'tag-green' : 'tag-red';
       statsHtml += `<span class="stat-tag ${cls}">灵石 ${log.stone > 0 ? '+' : ''}${log.stone}</span>`;
+    }
+    if(S.pillsUsed > 0){
+      statsHtml += `<span class="stat-tag" style="background:#ede9fe;color:#6d28d9">聚气丹×${S.pillsUsed}</span>`;
     }
     
     mask.innerHTML = `
@@ -843,8 +852,17 @@ function trialHTML(){
     <div class="rowline"><span>储物袋</span><b>聚气丹×${S.bag.聚气丹} 双倍卡×${S.bag.双倍卡} 回灵散×${S.bag.回灵散} 护道符×${S.bag.护道符}</b></div>
   </div>`;
 
-  if(S.trialsLeft <= 0 && S.bag.聚气丹 <= 0){
-    html += `<div class="card"><div class="hint">今日试炼次数已用完，明日再来。</div></div>`;
+  if(S.trialsLeft <= 0){
+    const g = S.dayGain || {cult:0, stone:0};
+    const cTxt = (g.cult > 0 ? '+' : '') + g.cult;
+    const sTxt = (g.stone > 0 ? '+' : '') + g.stone;
+    html += `<div class="card">
+      <div class="card-title">今日结算</div>
+      <div class="hint">今日试炼次数已用完，明日再来。</div>
+      <div class="rowline"><span>今日修为合计</span><b>${cTxt}</b></div>
+      <div class="rowline"><span>今日灵石合计</span><b>${sTxt}</b></div>
+      <div class="rowline"><span>聚气丹使用</span><b>${S.pillsUsed||0} 次</b></div>
+    </div>`;
   }
 
   if(!S.domain){
@@ -988,6 +1006,8 @@ function bindProfile(){
     S.domainCount = {};
     S.domain = '';
     S.list = [];
+    S.dayGain = {cult:0, stone:0};
+    S.pillsUsed = 0;
     
     addRecord({
       time: nowStr(),
@@ -1205,6 +1225,8 @@ async function pickRealm(idx){
     // 6. 结算并更新状态
     S.cult = Math.max(0, S.cult + finalCult);
     S.stones = Math.max(0, S.stones + finalStone);
+    S.dayGain.cult += finalCult;
+    S.dayGain.stone += finalStone;
 
     const log = {
       time: nowStr(),
@@ -1229,6 +1251,7 @@ async function pickRealm(idx){
       if(use){
         S.bag.聚气丹--;
         S.trialsLeft = 1;
+        S.pillsUsed = (S.pillsUsed||0) + 1;
       }
     }
 
