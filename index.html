@@ -1315,6 +1315,11 @@ async function pickRealm(idx){
       }
     }
 
+    // 9. 高危秘境试炼结束后重新刷新秘境列表（重新抽取高危出现概率）
+    if(realm.danger === 'high'){
+      S.list = genList(domain);
+    }
+
     render();
   }catch(e){
     console.error(e);
