@@ -225,7 +225,8 @@ const REGION_DATA = {
   gui:[
     {name:'鬼枯林', danger:'normal'},
     {name:'忘川河', danger:'normal'},
-    {name:'枉死城', danger:'mid'}
+    {name:'枉死城', danger:'mid'},
+    {name:'引魂路', danger:'mid'}
   ],
   mo:[
     {name:'赤狱峡', danger:'normal'},
@@ -252,6 +253,8 @@ const FLAVORS = {
   '鬼枯林':['枯木如鬼爪，阴风阵阵','林中磷火点点，飘忽不定'],
   '忘川河':['河水浑浊，奔流不息，隐约有低语','你立于河畔，望着对岸摇曳的彼岸花'],
   '枉死城':['城中残破，怨气弥漫','空荡的街巷里，隐约传来叹息'],
+  '引魂路':['路边魂灯幽幽，火光引路，你缓步前行','纸钱散落一地，风声呜咽'],
+  '九纸坊':['纸坊阴气森森，纸人垂首','纸灰飞扬，烛火摇曳'],
   '赤狱峡':['峡谷赤红，地火翻涌','热浪扑面，魔气灼人'],
   '万幡林':['幡旗猎猎，魔气纵横','林间阵法隐现，你小心穿行'],
   '魔雾关':['魔雾缭绕，关隘巍峨','关前风声呜咽，似有万魔低吼'],
@@ -452,6 +455,8 @@ async function genericEvent(realm, domain){
   if(danger !== 'normal') pool.push({w: 9, kind:'orangehit'});
   pool.push({w: 14, kind:'orangedrop'});
   if(danger !== 'normal') pool.push({w: 9, kind:'orangepill'});
+  if(danger !== 'normal') pool.push({w: 9, kind:'orangesteal'});
+  pool.push({w: 14, kind:'orangesleep'});
   pool.push({w: 16, kind:'flavor'});
 
   let total = pool.reduce((a,b)=>a+b.w,0);
@@ -497,6 +502,14 @@ async function genericEvent(realm, domain){
     const pill = pick(['聚气丹','回灵散']);
     S.giftBag[pill] = (S.giftBag[pill]||0) + 1;
     return R('神秘生物赠药', '遇到了一只头顶橘子的黄色神秘生物，他说他迷路了，给了你一颗'+pill+'问你能不能给他带路，'+pill+'+1（当日不可用）', 0, 0);
+  }
+  if(kind === 'orangesteal'){
+    const c = danger === 'mid' ? -3 : -6;
+    return R('偷橘子被揍', '遇到一只头顶橘子的黄色神秘生物，你把他橘子偷了他很生气，一下把你打飞五百米，修为值'+c, c, 0);
+  }
+  if(kind === 'orangesleep'){
+    const n = randInt(3,6);
+    return R('神秘生物睡眠', '遇到一只头顶橘子的黄色神秘生物，他在树上睡觉，手里的灵石掉了下来，灵石+'+n, 0, n);
   }
   // flavor
   const fl = FLAVORS[realm.name] || ['你在秘境中静修片刻'];
@@ -642,11 +655,11 @@ const SPECIALS = {
       if(S.race === '妖族'){ c += 3; return R('凶兽真血', '服下太古凶兽真血，肉身暴涨，修为+'+c+'（妖族额外+3）', c, 0); }
       return R('凶兽真血', '服下太古凶兽真血，肉身暴涨，修为+'+c, c, 0);
     }},
-    {p:0.20, fn: async ()=>{
-      if(S.race === '妖族'){ const c=randInt(10,20); return R('残破妖丹', '拾得残破妖丹，炼化后妖力大增，修为+'+c, c, 0); }
+    {p:0.15, fn: async ()=>{
+      if(S.race === '妖族'){ const c=randInt(10,15); return R('残破妖丹', '拾得一颗残破的妖丹，炼化后妖力大增，修为+'+c, c, 0); }
       return null;
     }},
-    {p:0.15, fn: async ()=>{ const n=randInt(10,30); return R('上古储物袋', '捡到上古妖族的储物袋，灵石+'+n, 0, n); }},
+    {p:0.15, fn: async ()=>{ const n=randInt(10,20); return R('上古储物袋', '在战场遗迹中捡到一枚上古妖族的储物袋，灵石+'+n, 0, n); }},
     {p:0.20, fn: async ()=> R('骸骨爆炸', '两具上古妖兽骸骨灵力爆炸，躲避不及，修为-6', -6, 0)}
   ],
 
@@ -693,7 +706,27 @@ const SPECIALS = {
       }
       return R('阴属性法器', '阴属性法器仅可兑换灵石+6', 0, 6);
     }},
-    {p:0.15, fn: async ()=> R('煞鬼追杀', '被煞鬼追杀，受了轻伤，修为-2', -2, 0)}
+    {p:0.15, fn: async ()=> R('煞鬼追杀', '被煞鬼追杀，受了轻伤，修为-3', -3, 0)}
+  ],
+
+  '引魂路': ()=>[
+    {p:0.15, fn: async ()=> R('魂灯续燃', '路边魂灯自动续燃，引你前行，修为+5', 5, 0)},
+    {p:0.15, fn: async ()=> R('魂灯灵石袋', '发现魂灯下压着无主的灵石袋，灵石+5', 0, 5)},
+    {p:0.15, fn: async ()=> R('路重复', '路重复出现，神魂消耗，修为-5', -5, 0)},
+    {p:0.15, fn: async ()=> R('纸钱碎灵', '纸钱落满肩头，拾得碎灵，修为+7', 7, 0)},
+    {p:0.15, fn: async ()=> R('魂火失控', '魂火失控，灼伤神魂，修为-6', -6, 0)}
+  ],
+
+  '九纸坊': ()=>[
+    {p:0.20, fn: async ()=>{
+      if(S.race === '鬼族') return R('阴气侵体', '阴纸灰卷入口鼻，阴气侵体，修为+15', 15, 0);
+      return R('阴气侵体', '阴纸灰卷入口鼻，阴气侵体，修为-10', -10, 0);
+    }},
+    {p:0.15, fn: async ()=> R('纸人转头', '进入九纸坊，两侧纸人齐齐转头，神魂一紧，修为-10', -10, 0)},
+    {p:0.15, fn: async ()=> R('强行成交', '掌柜塞来一叠阴纸，强行成交，灵石-10', 0, -10)},
+    {p:0.15, fn: async ()=> R('纸灯捷径', '进入九纸坊，纸灯自行亮起，照出一段捷径，修为+5', 5, 0)},
+    {p:0.15, fn: async ()=>{ const n = randInt(10,20); return R('无主碎银', '发现纸灰下压着无主碎银，灵石+'+n, 0, n); }},
+    {p:0.15, fn: async ()=> R('怨气缠身', '未烧尽的契纸化作怨气缠身，修为-10', -10, 0)}
   ],
 
   /* ---------------- 魔界 ---------------- */
@@ -726,8 +759,9 @@ const SPECIALS = {
   ],
 
   '万花秘境': ()=>[
-    {p:0.20, fn: async ()=>{ const c=randInt(10,19); return R('万花大阵', '领悟万花大阵真谛，修为+'+c, c, 0); }},
-    {p:0.20, fn: async ()=> R('致命花粉', '吸入致命花粉，修为-5', -5, 0)}
+    {p:0.10, fn: async ()=>{ const c=randInt(10,15); return R('万花大阵', '在花海中领悟万花大阵的真谛，修为+'+c, c, 0); }},
+    {p:0.20, fn: async ()=> R('致命花粉', '被艳丽的花朵吸引，吸入了致命花粉，修为-7', -7, 0)},
+    {p:0.20, fn: async ()=> R('万花迷失', '在万花秘境中迷失，耗费大量修为才脱困，修为-10', -10, 0)}
   ]
 };
 
@@ -1124,7 +1158,8 @@ function genList(domain){
     base.push({name:'古妖战场', danger:'high'});
     base.push({name:'碑林', danger:'high'});
   }
-  if(domain === 'mo' && chance(0.10)) base.push({name:'万花秘境', danger:'high'});
+  if(domain === 'gui' && chance(0.15)) base.push({name:'九纸坊', danger:'high'});
+  if(domain === 'mo' && chance(0.15)) base.push({name:'万花秘境', danger:'high'});
   return base;
 }
 
