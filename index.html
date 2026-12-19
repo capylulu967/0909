@@ -505,7 +505,7 @@ async function genericEvent(realm, domain){
   }
   if(kind === 'orangesteal'){
     const c = danger === 'mid' ? -3 : -6;
-    return R('偷橘子被揍', '遇到一只头顶橘子的黄色神秘生物，你把他橘子偷了他很生气，一下把你打飞五百米，修为值'+c, c, 0);
+    return R('偷橘子被揍', '遇到一只头顶橘子的黄色神秘生物，你把他橘子偷了，他很生气，一下把你打飞五百米，修为值'+c, c, 0);
   }
   if(kind === 'orangesleep'){
     const n = randInt(3,6);
@@ -1153,13 +1153,11 @@ function crossRate(cult){
 }
 function genList(domain){
   const base = REGION_DATA[domain].map(r=>({name:r.name, danger:r.danger}));
-  if(domain === 'human' && chance(0.15)) base.push({name:'无坳山秘境', danger:'high'});
-  if(domain === 'yao' && chance(0.15)){
-    base.push({name:'古妖战场', danger:'high'});
-    base.push({name:'碑林', danger:'high'});
-  }
-  if(domain === 'gui' && chance(0.15)) base.push({name:'九纸坊', danger:'high'});
-  if(domain === 'mo' && chance(0.15)) base.push({name:'万花秘境', danger:'high'});
+  if(domain === 'human' && chance(0.20)) base.push({name:'无坳山秘境', danger:'high'});
+  if(domain === 'yao' && chance(0.10)) base.push({name:'古妖战场', danger:'high'});
+  if(domain === 'yao' && chance(0.10)) base.push({name:'碑林', danger:'high'});
+  if(domain === 'gui' && chance(0.20)) base.push({name:'九纸坊', danger:'high'});
+  if(domain === 'mo' && chance(0.20)) base.push({name:'万花秘境', danger:'high'});
   return base;
 }
 
@@ -1184,6 +1182,7 @@ function enterDomain(id){
     return;
   }
   S.cult -= 4;
+  S.dayGain.cult -= 4;   // ← 加这一行
   const rate = crossRate(S.cult);
   
   if(Math.random() < rate){
